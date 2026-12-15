@@ -153,7 +153,7 @@ st.markdown(f'<h1 class="xmas">{html.escape(data["title"])}</h1>', unsafe_allow_
 col1, col2, col3 = st.columns(3)
 
 
-def type_out(slot, text: str, delay: float = 0.09, style: str = ""):
+def type_out(slot, text: str, delay: float = 0.1, style: str = ""):
     if not st.session_state.get("typed"):
         for i in range(1, len(text)):
             slot.markdown(f'<div class="card {style}">{html.escape(text[:i])}|</div>',
