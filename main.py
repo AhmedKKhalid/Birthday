@@ -15,7 +15,7 @@ PASSWORD = "jojo"
 
 # ----- Edit your words here -----
 CONTENT = {
-    "title": "Merry Christmas, Jojo!",
+    "title": "Happy Christmas, Jojo!",
     "message": "\n".join([
         "This website runs on friendship, happiness, Christmas magic, and a little bit of Python 🎄✨",
         "All to celebrate you, my amazing Euler identity Jojo 🐇💕",
