@@ -58,8 +58,7 @@ h1.xmas { font-family: 'Mountains of Christmas', cursive; color: #ffd166; text-a
         padding: 24px; color: #fffaf0; font: 1.1rem/1.6 'Nunito', sans-serif; white-space: pre-wrap; }
 .card.blue { background: rgb(30 90 200 / .3); border: none; }  /* .3 = 70% see-through */
 .card.clear { background: none; border: none; text-shadow: 0 2px 6px rgb(0 0 0 / .8); }
-.photo { width: 100%; max-height: 460px; object-fit: cover; border-radius: 18px;
-         border: 6px solid #fffaf0; }
+.photo { width: 100%; max-height: 460px; object-fit: cover; border-radius: 18px; }
 .snow, .tree { position: fixed; pointer-events: none; z-index: 50; }
 .snow { top: -5vh; color: white; animation: fall linear infinite; }
 @keyframes fall { to { transform: translate(5vw, 110vh) rotate(360deg); } }
