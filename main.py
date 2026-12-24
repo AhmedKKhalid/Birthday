@@ -178,3 +178,68 @@ if "photo" in data:  # appears once the two texts are finished
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
 st.snow()
+
+# ---------- Capricorn section ----------
+goat_svg = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" '
+    'stroke="#ffd166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M26 23C23 9 8 5 5 17c-2 9 9 13 12 6"/>'
+    '<path d="M38 23C41 9 56 5 59 17c2 9-9 13-12 6"/>'
+    '<path d="M22 26h20l-5 20-5 6-5-6z"/>'
+    '<path d="M22 28l-10 5 12 3M42 28l10 5-12 3"/>'
+    '<path d="M27 34h1M36 34h1M29 45l3 2 3-2M32 52v8"/>'
+    '</svg>'
+)
+goat_icon = base64.b64encode(goat_svg.encode()).decode()
+
+traits = [
+    ("✈️ Loves to travel", "Always ready to discover new places and make new memories."),
+    ("🤍 Kind and pure", "Has a caring, sincere heart that makes people feel loved."),
+    ("🐐 Stubborn", "Once her mind is made up, good luck changing it 😝"),
+]
+items = "".join(
+    f'<div style="border-top:1px solid rgb(255 255 255 / .2);padding:12px 0">'
+    f'<b style="color:#ffd166">{name}</b><br>{text}</div>'
+    for name, text in traits
+)
+
+st.markdown(
+    '<div class="card blue" style="max-width:560px;margin:32px auto;white-space:normal">'
+    '<div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">'
+    f'<img src="data:image/svg+xml;base64,{goat_icon}" width="72" height="72" alt="Capricorn icon">'
+    '<b style="font-size:1.4rem">Jojo, the Capricorn ♑</b>'
+    '</div>'
+    f'{items}'
+    '</div>',
+    unsafe_allow_html=True,
+)
+
+# ---------- Friendship video button ----------
+st.markdown("""
+<style>
+[data-testid="stButton"] { display: flex; justify-content: center; margin-top: 24px; }
+[data-testid="stButton"] button { background: rgb(30 90 200 / .3); border: none;
+    border-radius: 18px; padding: 14px 30px; transition: background .2s; }
+[data-testid="stButton"] button p { color: #fffaf0; font: 700 1.15rem 'Nunito', sans-serif; }
+[data-testid="stButton"] button:hover, [data-testid="stButton"] button:focus-visible,
+[data-testid="stButton"] button:active { background: rgb(30 90 200 / .55); }
+</style>
+""", unsafe_allow_html=True)
+
+_, center, _ = st.columns([1, 1, 1])
+with center:
+    if st.button("🎁 Click to see what our crazy friendship looks like 😝",
+                 key="friend_btn", use_container_width=True):
+        st.session_state.show_video = True
+
+    if st.session_state.get("show_video"):
+        video = HERE / "friendship.mp4"
+        if video.exists():
+            st.video(str(video), autoplay=True)
+            # pause the Christmas music so the video can be heard
+            components.html("""<script>
+            const b = window.parent.document.getElementById("xm-btn");
+            if (b && b.textContent === "🔊") b.click();
+            </script>""", height=0)
+        else:
+            st.warning("Put friendship.mp4 in the same folder as app.py")
