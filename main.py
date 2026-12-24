@@ -213,7 +213,7 @@ const n = cards.length;
 let i = 0, timer, startX = 0, swiped = false;
 // every frame has the same width and height
 function fit() {
-    const w = Math.min(480, stage.clientWidth * .96), h = 440;
+    const w = Math.min(360, stage.clientWidth * .74), h = 440;
     cards.forEach(c => {
         c.style.width = `${w}px`;
         c.style.height = `${h}px`;
@@ -227,7 +227,7 @@ function show(k) {
     cards.forEach((c, j) => {
         let d = (j - i + n) % n;
         if (d > n / 2) d -= n;
-        c.style.transform = `translateX(${d * 42}%) translateZ(${-Math.abs(d) * 160}px) rotateY(${-d * 38}deg)`;
+        c.style.transform = `translateX(${d * 46}%) translateZ(${-Math.abs(d) * 160}px) rotateY(${-d * 38}deg)`;
         c.style.zIndex = 10 - Math.abs(d);
         c.style.filter = d ? "brightness(.5) saturate(.7)" : "none";
         c.classList.toggle("on", d === 0);
