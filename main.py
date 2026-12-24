@@ -173,55 +173,95 @@ with col3:
 
 type_out(message_slot, data["message"], style="blue")
 type_out(side_slot, data["side"], style="clear")
-# ---------- Fantasy photo carousel: grab a photo and drag it left or right ----------
+# ---------- Fantasy photo carousel (appears once the two texts are finished) ----------
 photos = [data[k] for k in ("photo", "photo2", "photo3") if k in data]
 if photos:
-    cards = "".join(
-        f'<div class="slide"><img src="data:image/jpeg;base64,{p}" draggable="false"></div>'
-        for p in photos
-    )
+    cards = "".join(f'<figure><img src="data:image/jpeg;base64,{p}"></figure>' for p in photos)
     with photo_slot.container():
         components.html("""
 <style>
-body { margin: 0; overflow: hidden; font-family: sans-serif; }
-.box { overflow: hidden; touch-action: none; cursor: grab; user-select: none;
-       -webkit-user-select: none; -webkit-touch-callout: none; }
-.track { display: flex; align-items: center; height: 520px; transition: transform .35s ease-out; }
-.slide { flex: 0 0 100%; display: flex; justify-content: center; }
-img { box-sizing: border-box; max-width: 94%; max-height: 490px; padding: 5px;
-      border-radius: 26px; pointer-events: none;
-      background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
-      box-shadow: 0 0 18px rgb(255 209 102 / .8); }
-p { margin: 8px 0; text-align: center; color: #ffd166; text-shadow: 0 0 8px #ffd166; }
+body { margin: 0; overflow: hidden; }
+.stage { position: relative; height: 520px; perspective: 900px; touch-action: pan-y; }
+figure { position: absolute; left: 50%; top: 50%; margin: 0;
+         box-sizing: border-box; padding: 5px; border-radius: 26px;
+         background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
+         background-size: 300% 300%; cursor: pointer;
+         transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
+         animation: shine 6s linear infinite alternate; }
+figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
+img { display: block; width: 100%; height: 100%; object-fit: contain;
+      border-radius: 21px; pointer-events: none; }
+button { position: absolute; top: 50%; z-index: 30; width: 44px; height: 44px; margin-top: -22px;
+         border: 2px solid #ffd166; border-radius: 50%; background: rgb(30 90 200 / .7);
+         color: white; font-size: 26px; line-height: 1; cursor: pointer; }
+#prev { left: 2px; }
+#next { right: 2px; }
+.star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
+        pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
+@keyframes shine { to { background-position: 100% 100%; } }
+@keyframes twinkle { from { opacity: 0; transform: scale(.4); }
+                     to { opacity: 1; transform: scale(1.2) rotate(40deg); } }
+@media (prefers-reduced-motion: reduce) { figure, .star { animation: none; transition: none; } }
 </style>
-<div class="box"><div class="track">__CARDS__</div></div>
-<p>✦ drag the photo, or tap it ✦</p>
+<div class="stage">__CARDS__
+<button id="prev" aria-label="Previous photo">&#8249;</button>
+<button id="next" aria-label="Next photo">&#8250;</button>
+</div>
 <script>
-const box = document.querySelector(".box"), track = document.querySelector(".track");
-const n = track.children.length;
-let i = 0, x0 = null, dx = 0;
-function place(extra) { track.style.transform = `translateX(${-i * box.clientWidth + extra}px)`; }
-function start(x) { x0 = x; dx = 0; track.style.transition = "none"; }
-function move(x) { if (x0 !== null) { dx = x - x0; place(dx); } }
-function end() {
-    if (x0 === null) return;
-    x0 = null;
-    track.style.transition = "";
-    if (dx < -40 || Math.abs(dx) < 8) i = (i + 1) % n;   // left drag or tap: next
-    else if (dx > 40) i = (i - 1 + n) % n;               // right drag: previous
-    place(0);
+const stage = document.querySelector(".stage");
+const cards = [...document.querySelectorAll("figure")];
+const n = cards.length;
+let i = 0, timer, startX = 0, swiped = false;
+// give every frame the same shape as its photo, so nothing is cut off
+function fit() {
+    const maxW = stage.clientWidth * (stage.clientWidth < 500 ? .9 : .7), maxH = 500;
+    cards.forEach(c => {
+        const im = c.querySelector("img");
+        const ratio = im.naturalWidth / im.naturalHeight || .7;
+        const w = Math.min(maxW - 10, (maxH - 10) * ratio), h = w / ratio;
+        c.style.width = `${w + 10}px`;
+        c.style.height = `${h + 10}px`;
+        c.style.marginLeft = `${-(w + 10) / 2}px`;
+        c.style.marginTop = `${-(h + 10) / 2}px`;
+    });
 }
-box.addEventListener("touchstart", e => start(e.touches[0].clientX), { passive: true });
-box.addEventListener("touchmove", e => { e.preventDefault(); move(e.touches[0].clientX); },
-                     { passive: false });
-box.addEventListener("touchend", e => { e.preventDefault(); end(); }, { passive: false });
-box.addEventListener("touchcancel", end);
-box.addEventListener("mousedown", e => { e.preventDefault(); start(e.clientX); });
-window.addEventListener("mousemove", e => move(e.clientX));
-window.addEventListener("mouseup", end);
-window.addEventListener("resize", () => place(0));
+cards.forEach(c => c.querySelector("img").addEventListener("load", fit));
+window.addEventListener("resize", fit);
+function show(k) {
+    i = (k + n) % n;
+    cards.forEach((c, j) => {
+        let d = (j - i + n) % n;
+        if (d > n / 2) d -= n;
+        c.style.transform = `translateX(${d * 42}%) translateZ(${-Math.abs(d) * 160}px) rotateY(${-d * 38}deg)`;
+        c.style.zIndex = 10 - Math.abs(d);
+        c.style.filter = d ? "brightness(.5) saturate(.7)" : "none";
+        c.classList.toggle("on", d === 0);
+    });
+    clearInterval(timer);
+    timer = setInterval(() => show(i + 1), 4000);
+}
+cards.forEach((c, j) => c.onclick = () => { if (!swiped) show(j === i ? i + 1 : j); });
+document.getElementById("prev").onclick = () => show(i - 1);
+document.getElementById("next").onclick = () => show(i + 1);
+stage.onpointerdown = e => { startX = e.clientX; swiped = false; };
+stage.onpointerup = e => {
+    const move = e.clientX - startX;
+    swiped = Math.abs(move) > 40;
+    if (swiped) show(move < 0 ? i + 1 : i - 1);
+};
+stage.ondragstart = e => e.preventDefault();
+for (let k = 0; k < 18; k++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.textContent = "✦";
+    star.style.cssText = `left:${Math.random() * 95}%;top:${Math.random() * 93}%;` +
+        `font-size:${8 + Math.random() * 14}px;animation-delay:-${Math.random() * 2}s`;
+    stage.appendChild(star);
+}
+fit();
+show(0);
 </script>
-""".replace("__CARDS__", cards), height=560)
+""".replace("__CARDS__", cards), height=525)
 
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
