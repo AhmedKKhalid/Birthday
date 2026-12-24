@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
+
 HERE = Path(__file__).parent
 PASSWORD = "jojo"
 
