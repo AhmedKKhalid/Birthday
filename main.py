@@ -183,7 +183,7 @@ if photos:
         components.html("""
 <style>
 body { margin: 0; overflow: hidden; }
-.stage { position: relative; height: 460px; perspective: 900px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage { position: relative; height: 460px; perspective: 900px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 figure { position: absolute; left: 50%; top: 50%; margin: 0;
          box-sizing: border-box; padding: 5px; border-radius: 26px;
          background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
@@ -242,7 +242,7 @@ function show(k) {
 }
 cards.forEach((c, j) => c.onclick = () => { if (!swiped) show(j === i ? i + 1 : j); });
 // drag with a finger or the mouse
-let x0 = null;
+let x0 = null, x0s = 0;
 function start(x) { x0 = x; swiped = false; }
 function end(x) {
     if (x0 === null) return;
@@ -251,9 +251,19 @@ function end(x) {
     swiped = Math.abs(move) > 40;
     if (swiped) show(move < 0 ? i + 1 : i - 1);
 }
-stage.addEventListener("touchstart", e => start(e.touches[0].clientX), { passive: true });
-stage.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
-stage.addEventListener("touchend", e => end(e.changedTouches[0].clientX));
+// up/down swipes scroll the page; only sideways swipes change the photo
+let y0 = 0;
+stage.addEventListener("touchstart", e => {
+    start(e.touches[0].clientX);
+    y0 = e.touches[0].screenY;
+    x0s = e.touches[0].screenX;
+}, { passive: true });
+stage.addEventListener("touchend", e => {
+    const t = e.changedTouches[0];
+    if (Math.abs(t.screenY - y0) > Math.abs(t.screenX - x0s)) x0 = null;
+    end(t.clientX);
+});
+stage.addEventListener("touchcancel", () => x0 = null);
 stage.addEventListener("mousedown", e => start(e.clientX));
 window.addEventListener("mouseup", e => end(e.clientX));
 stage.ondragstart = e => e.preventDefault();
