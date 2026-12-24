@@ -176,12 +176,14 @@ type_out(side_slot, data["side"], style="clear")
 # ---------- Fantasy photo carousel (appears once the two texts are finished) ----------
 photos = [data[k] for k in ("photo", "photo2", "photo3") if k in data]
 if photos:
-    cards = "".join(f'<figure><img src="data:image/jpeg;base64,{p}"></figure>' for p in photos)
+    cards = "".join(
+        f'<figure><b><i style="background-image:url(data:image/jpeg;base64,{p})"></i>'
+        f'<img src="data:image/jpeg;base64,{p}"></b></figure>' for p in photos)
     with photo_slot.container():
         components.html("""
 <style>
 body { margin: 0; overflow: hidden; }
-.stage { position: relative; height: 520px; perspective: 900px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.stage { position: relative; height: 460px; perspective: 900px; touch-action: none; user-select: none; -webkit-user-select: none; }
 figure { position: absolute; left: 50%; top: 50%; margin: 0;
          box-sizing: border-box; padding: 5px; border-radius: 26px;
          background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
@@ -189,8 +191,12 @@ figure { position: absolute; left: 50%; top: 50%; margin: 0;
          transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
          animation: shine 6s linear infinite alternate; }
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
-img { display: block; width: 100%; height: 100%; object-fit: cover;
-      border-radius: 21px; pointer-events: none; }
+img { display: block; width: 100%; height: 100%; object-fit: contain;
+      position: relative; pointer-events: none; }
+b { display: block; position: relative; height: 100%; overflow: hidden; border-radius: 21px;
+    background: #0b1d3a; }
+/* a soft blurred copy fills the empty space, so nothing is cut */
+i { position: absolute; inset: -30px; background: center / cover; filter: blur(18px) brightness(.7); }
 .star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
         pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
 @keyframes shine { to { background-position: 100% 100%; } }
@@ -207,7 +213,7 @@ const n = cards.length;
 let i = 0, timer, startX = 0, swiped = false;
 // every frame has the same width and height
 function fit() {
-    const w = Math.min(350, stage.clientWidth * (stage.clientWidth < 500 ? .85 : .7)), h = 500;
+    const w = Math.min(480, stage.clientWidth * .96), h = 440;
     cards.forEach(c => {
         c.style.width = `${w}px`;
         c.style.height = `${h}px`;
@@ -257,7 +263,7 @@ for (let k = 0; k < 18; k++) {
 fit();
 show(0);
 </script>
-""".replace("__CARDS__", cards), height=525)
+""".replace("__CARDS__", cards), height=465)
 
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
