@@ -181,7 +181,7 @@ if photos:
         components.html("""
 <style>
 body { margin: 0; overflow: hidden; }
-.stage { position: relative; height: 520px; perspective: 900px; touch-action: pan-y; }
+.stage { position: relative; height: 520px; perspective: 900px; touch-action: none; user-select: none; -webkit-user-select: none; }
 figure { position: absolute; left: 50%; top: 50%; margin: 0;
          box-sizing: border-box; padding: 5px; border-radius: 26px;
          background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
@@ -191,11 +191,6 @@ figure { position: absolute; left: 50%; top: 50%; margin: 0;
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
 img { display: block; width: 100%; height: 100%; object-fit: contain;
       border-radius: 21px; pointer-events: none; }
-button { position: absolute; top: 50%; z-index: 30; width: 44px; height: 44px; margin-top: -22px;
-         border: 2px solid #ffd166; border-radius: 50%; background: rgb(30 90 200 / .7);
-         color: white; font-size: 26px; line-height: 1; cursor: pointer; }
-#prev { left: 2px; }
-#next { right: 2px; }
 .star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
         pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
 @keyframes shine { to { background-position: 100% 100%; } }
@@ -204,8 +199,6 @@ button { position: absolute; top: 50%; z-index: 30; width: 44px; height: 44px; m
 @media (prefers-reduced-motion: reduce) { figure, .star { animation: none; transition: none; } }
 </style>
 <div class="stage">__CARDS__
-<button id="prev" aria-label="Previous photo">&#8249;</button>
-<button id="next" aria-label="Next photo">&#8250;</button>
 </div>
 <script>
 const stage = document.querySelector(".stage");
@@ -241,14 +234,21 @@ function show(k) {
     timer = setInterval(() => show(i + 1), 4000);
 }
 cards.forEach((c, j) => c.onclick = () => { if (!swiped) show(j === i ? i + 1 : j); });
-document.getElementById("prev").onclick = () => show(i - 1);
-document.getElementById("next").onclick = () => show(i + 1);
-stage.onpointerdown = e => { startX = e.clientX; swiped = false; };
-stage.onpointerup = e => {
-    const move = e.clientX - startX;
+// drag with a finger or the mouse
+let x0 = null;
+function start(x) { x0 = x; swiped = false; }
+function end(x) {
+    if (x0 === null) return;
+    const move = x - x0;
+    x0 = null;
     swiped = Math.abs(move) > 40;
     if (swiped) show(move < 0 ? i + 1 : i - 1);
-};
+}
+stage.addEventListener("touchstart", e => start(e.touches[0].clientX), { passive: true });
+stage.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
+stage.addEventListener("touchend", e => end(e.changedTouches[0].clientX));
+stage.addEventListener("mousedown", e => start(e.clientX));
+window.addEventListener("mouseup", e => end(e.clientX));
 stage.ondragstart = e => e.preventDefault();
 for (let k = 0; k < 18; k++) {
     const star = document.createElement("span");
