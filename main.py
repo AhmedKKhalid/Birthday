@@ -184,21 +184,15 @@ if photos:
   scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
   padding: 26px 7%; scrollbar-width: thin; scrollbar-color: #ffd166 transparent; }
 .magic figure { flex: 0 0 100%; margin: 0; display: flex; justify-content: center;
-  scroll-snap-align: center; scroll-snap-stop: always; }
+  scroll-snap-align: center; }
 .magic img { display: block; box-sizing: border-box; width: auto; height: auto;
   max-width: 100% !important; max-height: 500px; padding: 5px; border-radius: 26px;
   background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
   box-shadow: 0 0 20px rgb(255 209 102 / .8); }
 .magic-hint { text-align: center; color: #ffd166; text-shadow: 0 0 8px #ffd166;
   margin-bottom: 16px; }
-@supports (animation-timeline: view()) {
-  .magic img { animation: tilt linear both; animation-timeline: view(inline); }
-  @keyframes tilt {
-    0% { transform: perspective(900px) rotateY(-30deg) scale(.82); filter: brightness(.55); }
-    50% { transform: none; filter: none; }
-    100% { transform: perspective(900px) rotateY(30deg) scale(.82); filter: brightness(.55); }
-  }
-}
+.magic, .magic figure { touch-action: pan-x pan-y; }
+.magic img { pointer-events: none; -webkit-user-select: none; user-select: none; }
 </style>"""
     photo_slot.markdown(
         css + f'<div class="magic">{cards}</div>'
