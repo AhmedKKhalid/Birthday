@@ -189,7 +189,7 @@ figure { position: absolute; left: 50%; top: 50%; margin: 0;
          transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
          animation: shine 6s linear infinite alternate; }
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
-img { display: block; width: 100%; height: 100%; object-fit: contain;
+img { display: block; width: 100%; height: 100%; object-fit: cover;
       border-radius: 21px; pointer-events: none; }
 .star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
         pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
@@ -205,20 +205,16 @@ const stage = document.querySelector(".stage");
 const cards = [...document.querySelectorAll("figure")];
 const n = cards.length;
 let i = 0, timer, startX = 0, swiped = false;
-// give every frame the same shape as its photo, so nothing is cut off
+// every frame has the same width and height
 function fit() {
-    const maxW = stage.clientWidth * (stage.clientWidth < 500 ? .9 : .7), maxH = 500;
+    const w = Math.min(350, stage.clientWidth * (stage.clientWidth < 500 ? .85 : .7)), h = 500;
     cards.forEach(c => {
-        const im = c.querySelector("img");
-        const ratio = im.naturalWidth / im.naturalHeight || .7;
-        const w = Math.min(maxW - 10, (maxH - 10) * ratio), h = w / ratio;
-        c.style.width = `${w + 10}px`;
-        c.style.height = `${h + 10}px`;
-        c.style.marginLeft = `${-(w + 10) / 2}px`;
-        c.style.marginTop = `${-(h + 10) / 2}px`;
+        c.style.width = `${w}px`;
+        c.style.height = `${h}px`;
+        c.style.marginLeft = `${-w / 2}px`;
+        c.style.marginTop = `${-h / 2}px`;
     });
 }
-cards.forEach(c => c.querySelector("img").addEventListener("load", fit));
 window.addEventListener("resize", fit);
 function show(k) {
     i = (k + n) % n;
