@@ -191,7 +191,7 @@ figure { position: absolute; left: 50%; top: 50%; margin: 0;
          transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
          animation: shine 6s linear infinite alternate; }
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
-img { display: block; width: 100%; height: 100%; object-fit: contain;
+img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 21px;
       position: relative; pointer-events: none; }
 b { display: block; position: relative; height: 100%; overflow: hidden; border-radius: 21px;
     background: #0b1d3a; }
