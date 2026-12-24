@@ -32,7 +32,8 @@ CONTENT = {
 }
 
 # Your files, placed next to this script. Missing ones are skipped.
-FILES = {"background": "bg.jpg", "photo": "aaaa.jpg", "music": "aud2.mp3"}
+FILES = {"background": "bg.jpg", "photo": "aaaa.jpg", "photo2": "jojo1.jpg",
+         "photo3": "jojo2.jpg", "music": "aud2.mp3"}
 
 
 def load_content() -> dict:
@@ -172,9 +173,69 @@ with col3:
 
 type_out(message_slot, data["message"], style="blue")
 type_out(side_slot, data["side"], style="clear")
-if "photo" in data:  # appears once the two texts are finished
-    photo_slot.markdown(f'<img class="photo" src="data:image/jpeg;base64,{data["photo"]}">',
-                        unsafe_allow_html=True)
+# ---------- Fantasy photo carousel (appears once the two texts are finished) ----------
+photos = [data[k] for k in ("photo", "photo2", "photo3") if k in data]
+if photos:
+    cards = "".join(f'<figure><img src="data:image/jpeg;base64,{p}"></figure>' for p in photos)
+    with photo_slot.container():
+        components.html("""
+<style>
+body { margin: 0; overflow: hidden; }
+.stage { position: relative; height: 480px; perspective: 900px; touch-action: pan-y; }
+figure { position: absolute; left: 50%; top: 20px; width: 64%; height: 420px; margin: 0 0 0 -32%;
+         box-sizing: border-box; padding: 5px; border-radius: 160px 160px 22px 22px;
+         background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
+         background-size: 300% 300%; cursor: pointer;
+         transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
+         animation: shine 6s linear infinite alternate; }
+figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
+img { display: block; width: 100%; height: 100%; object-fit: cover;
+      border-radius: 155px 155px 18px 18px; }
+.star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
+        pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
+@keyframes shine { to { background-position: 100% 100%; } }
+@keyframes twinkle { from { opacity: 0; transform: scale(.4); }
+                     to { opacity: 1; transform: scale(1.2) rotate(40deg); } }
+@media (prefers-reduced-motion: reduce) { figure, .star { animation: none; transition: none; } }
+</style>
+<div class="stage">__CARDS__</div>
+<script>
+const stage = document.querySelector(".stage");
+const cards = [...document.querySelectorAll("figure")];
+const n = cards.length;
+let i = 0, timer, startX = 0;
+function show(k) {
+    i = (k + n) % n;
+    cards.forEach((c, j) => {
+        let d = (j - i + n) % n;
+        if (d > n / 2) d -= n;
+        c.style.transform = `translateX(${d * 42}%) translateZ(${-Math.abs(d) * 160}px) rotateY(${-d * 38}deg)`;
+        c.style.zIndex = 10 - Math.abs(d);
+        c.style.filter = d ? "brightness(.5) saturate(.7)" : "none";
+        c.classList.toggle("on", d === 0);
+    });
+    clearInterval(timer);
+    timer = setInterval(() => show(i + 1), 4000);
+}
+cards.forEach((c, j) => c.onclick = () => show(j === i ? i + 1 : j));
+stage.onpointerdown = e => startX = e.clientX;
+stage.onpointerup = e => {
+    const move = e.clientX - startX;
+    if (Math.abs(move) > 40) show(move < 0 ? i + 1 : i - 1);
+};
+stage.ondragstart = e => e.preventDefault();
+for (let k = 0; k < 18; k++) {
+    const star = document.createElement("span");
+    star.className = "star";
+    star.textContent = "✦";
+    star.style.cssText = `left:${Math.random() * 95}%;top:${Math.random() * 93}%;` +
+        `font-size:${8 + Math.random() * 14}px;animation-delay:-${Math.random() * 2}s`;
+    stage.appendChild(star);
+}
+show(0);
+</script>
+""".replace("__CARDS__", cards), height=485)
+
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
 st.snow()
@@ -220,6 +281,9 @@ st.markdown("""
 [data-testid="stButton"] { display: flex; justify-content: center; margin-top: 24px; }
 [data-testid="stButton"] button { background: rgb(30 90 200 / .3); border: none;
     border-radius: 18px; padding: 14px 30px; transition: background .2s; }
+[data-testid="stButton"] button { max-width: 100%; height: auto; }
+[data-testid="stButton"] button * { white-space: normal !important; overflow: visible !important;
+    text-overflow: clip !important; overflow-wrap: break-word; text-align: center; }
 [data-testid="stButton"] button p { color: #fffaf0; font: 700 1.15rem 'Nunito', sans-serif; }
 [data-testid="stButton"] button:hover, [data-testid="stButton"] button:focus-visible,
 [data-testid="stButton"] button:active { background: rgb(30 90 200 / .55); }
