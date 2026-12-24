@@ -181,16 +181,21 @@ if photos:
         components.html("""
 <style>
 body { margin: 0; overflow: hidden; }
-.stage { position: relative; height: 480px; perspective: 900px; touch-action: pan-y; }
-figure { position: absolute; left: 50%; top: 20px; width: 64%; height: 420px; margin: 0 0 0 -32%;
-         box-sizing: border-box; padding: 5px; border-radius: 160px 160px 22px 22px;
+.stage { position: relative; height: 520px; perspective: 900px; touch-action: pan-y; }
+figure { position: absolute; left: 50%; top: 50%; margin: 0;
+         box-sizing: border-box; padding: 5px; border-radius: 26px;
          background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
          background-size: 300% 300%; cursor: pointer;
          transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
          animation: shine 6s linear infinite alternate; }
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
-img { display: block; width: 100%; height: 100%; object-fit: cover;
-      border-radius: 155px 155px 18px 18px; }
+img { display: block; width: 100%; height: 100%; object-fit: contain;
+      border-radius: 21px; pointer-events: none; }
+button { position: absolute; top: 50%; z-index: 30; width: 44px; height: 44px; margin-top: -22px;
+         border: 2px solid #ffd166; border-radius: 50%; background: rgb(30 90 200 / .7);
+         color: white; font-size: 26px; line-height: 1; cursor: pointer; }
+#prev { left: 2px; }
+#next { right: 2px; }
 .star { position: absolute; z-index: 20; color: #fff6d5; text-shadow: 0 0 8px #ffd166;
         pointer-events: none; animation: twinkle 2s ease-in-out infinite alternate; }
 @keyframes shine { to { background-position: 100% 100%; } }
@@ -198,12 +203,30 @@ img { display: block; width: 100%; height: 100%; object-fit: cover;
                      to { opacity: 1; transform: scale(1.2) rotate(40deg); } }
 @media (prefers-reduced-motion: reduce) { figure, .star { animation: none; transition: none; } }
 </style>
-<div class="stage">__CARDS__</div>
+<div class="stage">__CARDS__
+<button id="prev" aria-label="Previous photo">&#8249;</button>
+<button id="next" aria-label="Next photo">&#8250;</button>
+</div>
 <script>
 const stage = document.querySelector(".stage");
 const cards = [...document.querySelectorAll("figure")];
 const n = cards.length;
-let i = 0, timer, startX = 0;
+let i = 0, timer, startX = 0, swiped = false;
+// give every frame the same shape as its photo, so nothing is cut off
+function fit() {
+    const maxW = stage.clientWidth * (stage.clientWidth < 500 ? .9 : .7), maxH = 500;
+    cards.forEach(c => {
+        const im = c.querySelector("img");
+        const ratio = im.naturalWidth / im.naturalHeight || .7;
+        const w = Math.min(maxW - 10, (maxH - 10) * ratio), h = w / ratio;
+        c.style.width = `${w + 10}px`;
+        c.style.height = `${h + 10}px`;
+        c.style.marginLeft = `${-(w + 10) / 2}px`;
+        c.style.marginTop = `${-(h + 10) / 2}px`;
+    });
+}
+cards.forEach(c => c.querySelector("img").addEventListener("load", fit));
+window.addEventListener("resize", fit);
 function show(k) {
     i = (k + n) % n;
     cards.forEach((c, j) => {
@@ -217,11 +240,14 @@ function show(k) {
     clearInterval(timer);
     timer = setInterval(() => show(i + 1), 4000);
 }
-cards.forEach((c, j) => c.onclick = () => show(j === i ? i + 1 : j));
-stage.onpointerdown = e => startX = e.clientX;
+cards.forEach((c, j) => c.onclick = () => { if (!swiped) show(j === i ? i + 1 : j); });
+document.getElementById("prev").onclick = () => show(i - 1);
+document.getElementById("next").onclick = () => show(i + 1);
+stage.onpointerdown = e => { startX = e.clientX; swiped = false; };
 stage.onpointerup = e => {
     const move = e.clientX - startX;
-    if (Math.abs(move) > 40) show(move < 0 ? i + 1 : i - 1);
+    swiped = Math.abs(move) > 40;
+    if (swiped) show(move < 0 ? i + 1 : i - 1);
 };
 stage.ondragstart = e => e.preventDefault();
 for (let k = 0; k < 18; k++) {
@@ -232,9 +258,10 @@ for (let k = 0; k < 18; k++) {
         `font-size:${8 + Math.random() * 14}px;animation-delay:-${Math.random() * 2}s`;
     stage.appendChild(star);
 }
+fit();
 show(0);
 </script>
-""".replace("__CARDS__", cards), height=485)
+""".replace("__CARDS__", cards), height=525)
 
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
