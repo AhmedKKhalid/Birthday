@@ -173,32 +173,55 @@ with col3:
 
 type_out(message_slot, data["message"], style="blue")
 type_out(side_slot, data["side"], style="clear")
-# ---------- Fantasy photo carousel: swipe with a finger, no JavaScript ----------
+# ---------- Fantasy photo carousel: grab a photo and drag it left or right ----------
 photos = [data[k] for k in ("photo", "photo2", "photo3") if k in data]
 if photos:
     cards = "".join(
-        f'<figure><img src="data:image/jpeg;base64,{p}" draggable="false"></figure>' for p in photos
+        f'<div class="slide"><img src="data:image/jpeg;base64,{p}" draggable="false"></div>'
+        for p in photos
     )
-    css = """<style>
-.magic { display: flex; align-items: center; gap: 12px; overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
-  padding: 26px 7%; scrollbar-width: thin; scrollbar-color: #ffd166 transparent; }
-.magic figure { flex: 0 0 100%; margin: 0; display: flex; justify-content: center;
-  scroll-snap-align: center; }
-.magic img { display: block; box-sizing: border-box; width: auto; height: auto;
-  max-width: 100% !important; max-height: 500px; padding: 5px; border-radius: 26px;
-  background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
-  box-shadow: 0 0 20px rgb(255 209 102 / .8); }
-.magic-hint { text-align: center; color: #ffd166; text-shadow: 0 0 8px #ffd166;
-  margin-bottom: 16px; }
-.magic, .magic figure { touch-action: pan-x pan-y; }
-.magic img { pointer-events: none; -webkit-user-select: none; user-select: none; }
-</style>"""
-    photo_slot.markdown(
-        css + f'<div class="magic">{cards}</div>'
-        '<div class="magic-hint">✦ swipe to see more ✦</div>',
-        unsafe_allow_html=True,
-    )
+    with photo_slot.container():
+        components.html("""
+<style>
+body { margin: 0; overflow: hidden; font-family: sans-serif; }
+.box { overflow: hidden; touch-action: none; cursor: grab; user-select: none;
+       -webkit-user-select: none; -webkit-touch-callout: none; }
+.track { display: flex; align-items: center; height: 520px; transition: transform .35s ease-out; }
+.slide { flex: 0 0 100%; display: flex; justify-content: center; }
+img { box-sizing: border-box; max-width: 94%; max-height: 490px; padding: 5px;
+      border-radius: 26px; pointer-events: none;
+      background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
+      box-shadow: 0 0 18px rgb(255 209 102 / .8); }
+p { margin: 8px 0; text-align: center; color: #ffd166; text-shadow: 0 0 8px #ffd166; }
+</style>
+<div class="box"><div class="track">__CARDS__</div></div>
+<p>✦ drag the photo, or tap it ✦</p>
+<script>
+const box = document.querySelector(".box"), track = document.querySelector(".track");
+const n = track.children.length;
+let i = 0, x0 = null, dx = 0;
+function place(extra) { track.style.transform = `translateX(${-i * box.clientWidth + extra}px)`; }
+function start(x) { x0 = x; dx = 0; track.style.transition = "none"; }
+function move(x) { if (x0 !== null) { dx = x - x0; place(dx); } }
+function end() {
+    if (x0 === null) return;
+    x0 = null;
+    track.style.transition = "";
+    if (dx < -40 || Math.abs(dx) < 8) i = (i + 1) % n;   // left drag or tap: next
+    else if (dx > 40) i = (i - 1 + n) % n;               // right drag: previous
+    place(0);
+}
+box.addEventListener("touchstart", e => start(e.touches[0].clientX), { passive: true });
+box.addEventListener("touchmove", e => { e.preventDefault(); move(e.touches[0].clientX); },
+                     { passive: false });
+box.addEventListener("touchend", e => { e.preventDefault(); end(); }, { passive: false });
+box.addEventListener("touchcancel", end);
+box.addEventListener("mousedown", e => { e.preventDefault(); start(e.clientX); });
+window.addEventListener("mousemove", e => move(e.clientX));
+window.addEventListener("mouseup", end);
+window.addEventListener("resize", () => place(0));
+</script>
+""".replace("__CARDS__", cards), height=560)
 
 type_out(st.empty(), data["caption"], 0.03, style="clear")
 st.session_state.typed = True
