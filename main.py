@@ -188,7 +188,7 @@ figure { position: absolute; left: 50%; top: 50%; margin: 0;
          box-sizing: border-box; padding: 5px; border-radius: 26px;
          background: linear-gradient(135deg, #ffd166, #fff6d5, #c8102e, #ffd166);
          background-size: 300% 300%; cursor: pointer;
-         transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s;
+         transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s, opacity .9s;
          animation: shine 6s linear infinite alternate; }
 figure.on { box-shadow: 0 0 22px #ffd166, 0 0 55px rgb(160 200 255 / .7); }
 img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 21px;
@@ -213,21 +213,27 @@ const n = cards.length;
 let i = 0, timer, startX = 0, swiped = false;
 // every frame has the same width and height
 function fit() {
-    const w = Math.min(360, stage.clientWidth * .74), h = 440;
+    const w = Math.min(460, stage.clientWidth * .83), h = 440;
     cards.forEach(c => {
         c.style.width = `${w}px`;
         c.style.height = `${h}px`;
-        c.style.marginLeft = `${-w / 2}px`;
+        c.style.marginLeft = `${8 - stage.clientWidth / 2}px`;   // main photo sits on the left
         c.style.marginTop = `${-h / 2}px`;
     });
 }
-window.addEventListener("resize", fit);
+window.addEventListener("resize", () => { fit(); show(i); });
 function show(k) {
     i = (k + n) % n;
     cards.forEach((c, j) => {
         let d = (j - i + n) % n;
         if (d > n / 2) d -= n;
-        c.style.transform = `translateX(${d * 46}%) translateZ(${-Math.abs(d) * 160}px) rotateY(${-d * 38}deg)`;
+        // only the next photo peeks in, on the right; the others are hidden
+        const S = stage.clientWidth, w = parseFloat(c.style.width);
+        const peek = (S / 2 - 2 - .335 * w) / .85 + S / 2 - 8 - w / 2;
+        c.style.transform = d === 0 ? "none"
+            : `translateX(${d === 1 ? peek : -w}px) translateZ(-160px) rotateY(${d === 1 ? -38 : 38}deg)`;
+        c.style.opacity = d === 0 || d === 1 ? 1 : 0;
+        c.style.pointerEvents = d === 0 || d === 1 ? "auto" : "none";
         c.style.zIndex = 10 - Math.abs(d);
         c.style.filter = d ? "brightness(.5) saturate(.7)" : "none";
         c.classList.toggle("on", d === 0);
