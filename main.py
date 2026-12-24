@@ -32,72 +32,59 @@ CONTENT = {
 }
 
 # Your files, placed next to this script. Missing ones are skipped.
-FILES = {"background": "Bg.png", "photo": "aaaa.jpg", "music": "aud2.mp3"}
-
-
-def encode(name: str):
-    path = HERE / name
-    return base64.b64encode(path.read_bytes()).decode() if path.exists() else None
+FILES = {"background": "bg.jpg", "photo": "aaaa.jpg", "music": "aud2.mp3"}
 
 
 def load_content() -> dict:
     data = dict(CONTENT)
-    for key in ("photo", "music"):
-        if encoded := encode(FILES[key]):
-            data[key] = encoded
+    for key, name in FILES.items():
+        path = HERE / name
+        if path.exists():
+            data[key] = base64.b64encode(path.read_bytes()).decode()
     return data
 
 
 st.set_page_config(page_title="A Christmas Surprise", page_icon="🎄", layout="wide")
 
-# ---------- Shared style (dark green and berry red on warm cream) ----------
+# ---------- Shared style ----------
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700&display=swap');
-[data-testid="stAppViewContainer"] { background: #fbeeda; }
+[data-testid="stAppViewContainer"] { background: linear-gradient(#0b1d3a, #14345c 70%, #1f4a6e); }
 [data-testid="stHeader"] { background: transparent; }
-h1.xmas { font-family: 'Mountains of Christmas', cursive; color: #8f1d2c; text-align: center;
-          font-size: clamp(2.4rem, 6vw, 4.5rem); text-shadow: 0 2px 14px #fff; }
-.card { border-radius: 18px; padding: 24px; color: #1f3d2b; white-space: pre-wrap;
-        font: 1.1rem/1.6 'Nunito', sans-serif; }
-.card.paper { background: rgb(255 251 242 / .78); border: 2px solid #c59a4a; }
-.card.clear { text-align: center; font-weight: 700; text-shadow: 0 0 8px #fff, 0 0 8px #fff; }
-.card.note { color: #8f1d2c; }
-.photo { width: 100%; max-height: 460px; object-fit: cover; border-radius: 18px;
-         border: 6px solid #fffaf0; box-shadow: 0 8px 24px rgb(120 85 30 / .25); }
-/* password screen */
-[data-testid="stForm"] { background: rgb(255 251 242 / .85); border: 2px solid #c59a4a; }
-[data-testid="stForm"] label p { color: #1f3d2b; font-weight: 700; }
-[data-testid="stForm"] [data-baseweb="input"], [data-testid="stForm"] [data-baseweb="base-input"],
-[data-testid="stForm"] input { background: #fff; color: #1f3d2b; caret-color: #1f3d2b; }
-[data-testid="stForm"] [data-testid="stTextInput"] button { color: #1f3d2b; }
-[data-testid="stFormSubmitButton"] button { background: #8f1d2c; border-color: #8f1d2c; }
-[data-testid="stFormSubmitButton"] button p { color: #fffaf0; }
-[data-testid="InputInstructions"] { color: #5c6b5f; }
-.snow { position: fixed; top: -5vh; pointer-events: none; z-index: 50; color: #d4a84f;
-        animation: fall linear infinite; }
+h1.xmas { font-family: 'Mountains of Christmas', cursive; color: #ffd166; text-align: center;
+          font-size: clamp(2.4rem, 6vw, 4.5rem); text-shadow: 0 0 18px rgb(255 209 102 / .6); }
+.card { background: rgb(14 59 46 / .85); border: 3px solid #c8102e; border-radius: 18px;
+        padding: 24px; color: #fffaf0; font: 1.1rem/1.6 'Nunito', sans-serif; white-space: pre-wrap; }
+.card.blue { background: rgb(30 90 200 / .3); border: none; }  /* .3 = 70% see-through */
+.card.clear { background: none; border: none; text-shadow: 0 2px 6px rgb(0 0 0 / .8); }
+.photo { width: 100%; max-height: 460px; object-fit: cover; border-radius: 18px; }
+.snow, .tree { position: fixed; pointer-events: none; z-index: 50; }
+.snow { top: -5vh; color: white; animation: fall linear infinite; }
 @keyframes fall { to { transform: translate(5vw, 110vh) rotate(360deg); } }
+.tree { right: 2vw; bottom: 8px; text-align: center; font-size: 17px; line-height: 1.1; }
+.tree b { display: block; margin: 0 auto; height: 3em; width: var(--w);
+          background: #1b7a4b; clip-path: polygon(50% 0, 100% 100%, 0 100%); margin-top: -1em; }
+.tree span { display: block; color: #ffd166; font-size: 2rem; margin-bottom: .4em;
+             animation: twinkle 1.5s ease-in-out infinite alternate; }
+.tree i { display: block; margin: -.9em auto 0; position: relative; font-style: normal;
+          letter-spacing: .5em; font-size: .6em; animation: twinkle .9s infinite alternate; }
+.tree u { display: block; width: 22px; height: 24px; margin: auto; background: #7b4a2d; }
+@keyframes twinkle { from { opacity: .45; } to { opacity: 1; } }
+@media (max-width: 700px) { .tree { display: none; } }
 @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
 </style>
 """, unsafe_allow_html=True)
-
-# Background on both the password screen and the gift
-if background := encode(FILES["background"]):
-    st.markdown(
-        '<style>[data-testid="stAppViewContainer"] { background: #fbeeda '
-        f'url("data:image/jpeg;base64,{background}") center bottom / cover fixed; }}</style>',
-        unsafe_allow_html=True,
-    )
 
 
 def snow():
     rnd = random.Random(25)
     flakes = "".join(
         f'<div class="snow" style="left:{rnd.uniform(0, 100):.1f}vw;'
-        f'font-size:{rnd.randint(10, 22)}px;opacity:{rnd.uniform(.4, .8):.2f};'
+        f'font-size:{rnd.randint(10, 26)}px;opacity:{rnd.uniform(.4, .9):.2f};'
         f'animation-duration:{rnd.uniform(7, 16):.1f}s;'
         f'animation-delay:-{rnd.uniform(0, 16):.1f}s">❄</div>'
-        for _ in range(40)
+        for _ in range(60)
     )
     st.markdown(flakes, unsafe_allow_html=True)
 
@@ -120,6 +107,14 @@ if "data" not in st.session_state:
 
 data = st.session_state.data
 
+if "background" in data:
+    st.markdown(
+        '<style>[data-testid="stAppViewContainer"] { background: '
+        'linear-gradient(rgb(11 29 58 / .45), rgb(11 29 58 / .45)), '
+        f'url("data:image/jpeg;base64,{data["background"]}") center / cover fixed; }}</style>',
+        unsafe_allow_html=True,
+    )
+
 # ---------- Music (loops, with an on/off button) ----------
 if "music" in data:
     components.html("""
@@ -133,7 +128,7 @@ if (!doc.getElementById("xm-btn")) {
         const b = document.createElement("button");
         b.id = "xm-btn";
         b.title = "Music on/off";
-        b.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid #c59a4a;background:#8f1d2c;font-size:22px;cursor:pointer";
+        b.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:9999;width:48px;height:48px;border-radius:50%;border:2px solid #ffd166;background:#c8102e;font-size:22px;cursor:pointer";
         const icon = () => b.textContent = a.paused ? "🔇" : "🔊";
         a.onplay = a.onpause = icon;
         b.onclick = () => a.paused ? a.play() : a.pause();
@@ -148,6 +143,11 @@ if (!doc.getElementById("xm-btn")) {
 
 # ---------- The show ----------
 snow()
+tree = "".join(
+    f'<b style="--w:{w}px"></b><i>{lights}</i>'
+    for w, lights in [(70, "🔴"), (110, "🟡🔵"), (150, "🔴🟡🔴"), (190, "🔵🔴🟡🔵")]
+)
+st.markdown(f'<div class="tree"><span>★</span>{tree}<u></u></div>', unsafe_allow_html=True)
 st.markdown(f'<h1 class="xmas">{html.escape(data["title"])}</h1>', unsafe_allow_html=True)
 
 col1, col2, col3 = st.columns(3)
@@ -170,8 +170,8 @@ with col2:
 with col3:
     photo_slot = st.empty()
 
-type_out(message_slot, data["message"], style="paper")
-type_out(side_slot, data["side"], style="clear note")
+type_out(message_slot, data["message"], style="blue")
+type_out(side_slot, data["side"], style="clear")
 if "photo" in data:  # appears once the two texts are finished
     photo_slot.markdown(f'<img class="photo" src="data:image/jpeg;base64,{data["photo"]}">',
                         unsafe_allow_html=True)
